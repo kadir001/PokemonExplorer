@@ -1,1 +1,75 @@
-/*Schrijf hier jouw eigen CSS!*/
+.container {
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 20px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    color: #333;
+}
+
+form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+button {
+    padding: 10px 16px;
+    border: none;
+    background-color: #e63946;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #c62828;
+}
+
+button:disabled {
+    background-color: #aaa;
+    cursor: not-allowed;
+}
+
+.pokemon-card {
+    padding: 20px;
+    border: 1px solid #ddd;
+    background-color: #f9f9f9;
+}
+
+.pokemon-card img {
+    width: 180px;
+    height: 180px;
+    image-rendering: pixelated;
+}
+
+.types {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.types span {
+    padding: 8px 14px;
+    background-color: #e5e5e5;
+    text-transform: capitalize;
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+}
+
+.error {
+    color: red;
+}
