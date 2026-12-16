@@ -1,0 +1,27 @@
+
+.pokemon-card {
+    border: 1px solid #ddd;
+    padding: 20px;
+    background-color: white;
+    text-align: center;
+}
+
+.pokemon-card h2 {
+    text-transform: capitalize;
+}
+
+.pokemon-card img {
+    width: 120px;
+    height: 120px;
+    image-rendering: pixelated;
+}
+
+.pokemon-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.pokemon-card li {
+    text-transform: capitalize;
+    padding: 3px;
+}

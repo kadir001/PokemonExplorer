@@ -1,120 +1,115 @@
 
 import { useState, useEffect } from 'react';
+import PokemonCard from './components/PokemonCard';
 import './App.css';
 
 function App() {
-    const [pokemon, setPokemon] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('1');
+    const [pokemonList, setPokemonList] = useState([]);
+    const [offset, setOffset] = useState(0);
+    const [totalPokemon, setTotalPokemon] = useState(0);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-
+    const limit = 20;
     useEffect(() => {
+        const controller = new AbortController();
+
         async function fetchPokemon() {
             setLoading(true);
             setError('');
 
             try {
-                const url = `https://pokeapi.co/api/v2/pokemon/${searchTerm}/`;
+                const url = `https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=20`;
 
-                const response = await fetch(url);
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                });
 
                 if (!response.ok) {
-                    throw new Error('Pokémon niet gevonden');
+                    throw new Error('Kan Pokémon niet ophalen.');
                 }
 
                 const data = await response.json();
 
-                setPokemon(data);
+                setTotalPokemon(data.count);
+
+                const pokemonDetails = await Promise.all(
+                    data.results.map(async (pokemon) => {
+                        const response = await fetch(pokemon.url, {
+                            signal: controller.signal,
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Kan Pokémongegevens niet ophalen.');
+                        }
+
+                        return response.json();
+                    })
+                );
+
+                setPokemonList(pokemonDetails);
 
             } catch (error) {
-                setPokemon(null);
-                setError(error.message);
+                if (error.name !== 'AbortError') {
+                    setError(error.message);
+                    setPokemonList([]);
+                }
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
             }
         }
 
         fetchPokemon();
-    }, [searchTerm]);
 
-    function handleSearch(event) {
-        event.preventDefault();
+        return () => {
+            controller.abort();
+        };
 
-        const search = event.target.elements.pokemon.value.trim();
+    }, [offset]);
 
-        if (search) {
-            setSearchTerm(search.toLowerCase());
-            event.target.reset();
-        }
+    function handleNext() {
+        setOffset((currentOffset) => currentOffset + limit);
     }
 
-    function nextPokemon() {
-        if (pokemon) {
-            setSearchTerm(String(pokemon.id + 1));
-        }
-    }
-
-    function previousPokemon() {
-        if (pokemon && pokemon.id > 1) {
-            setSearchTerm(String(pokemon.id - 1));
-        }
+    function handlePrevious() {
+        setOffset((currentOffset) => currentOffset - limit);
     }
 
     return (
         <main className="container">
             <h1>Pokémon Explorer</h1>
 
-            <form onSubmit={handleSearch}>
-                <input
-                    type="text"
-                    name="pokemon"
-                    placeholder="Zoek Pokémon op naam of nummer"
-                />
-
-                <button type="submit">Zoeken</button>
-            </form>
-
-            {loading && <p>Pokémon wordt opgehaald...</p>}
+            {loading && <p>Pokémon worden opgehaald...</p>}
 
             {error && <p className="error">{error}</p>}
 
-            {pokemon && !loading && (
-                <section className="pokemon-card">
-                    <h2>{pokemon.name}</h2>
-
-                    <img
-                        src={pokemon.sprites.front_default}
-                        alt={pokemon.name}
-                    />
-
-                    <p>ID: {pokemon.id}</p>
-                    <p>Lengte: {pokemon.height / 10} m</p>
-                    <p>Gewicht: {pokemon.weight / 10} kg</p>
-
-                    <h3>Types</h3>
-
-                    <div className="types">
-                        {pokemon.types.map((item) => (
-                            <span key={item.type.name}>
-                {item.type.name}
-              </span>
-                        ))}
-                    </div>
-
-                    <div className="navigation">
-                        <button
-                            onClick={previousPokemon}
-                            disabled={pokemon.id === 1}
-                        >
-                            Vorige
-                        </button>
-
-                        <button onClick={nextPokemon}>
-                            Volgende
-                        </button>
-                    </div>
+            {!loading && !error && (
+                <section className="pokemon-grid">
+                    {pokemonList.map((pokemon) => (
+                        <PokemonCard
+                            key={pokemon.id}
+                            pokemon={pokemon}
+                        />
+                    ))}
                 </section>
             )}
+
+            <nav className="pagination">
+                <button
+                    onClick={handlePrevious}
+                    disabled={loading || offset === 0}
+                >
+                    Vorige
+                </button>
+
+                <button
+                    onClick={handleNext}
+                    disabled={loading || offset + limit >= totalPokemon}
+                >
+                    Volgende
+                </button>
+            </nav>
         </main>
     );
 }
