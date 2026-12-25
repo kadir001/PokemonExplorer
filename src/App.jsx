@@ -79,22 +79,6 @@ function App() {
     return (
         <main className="container">
             <h1>Pokémon Explorer</h1>
-
-            {loading && <p>Pokémon worden opgehaald...</p>}
-
-            {error && <p className="error">{error}</p>}
-
-            {!loading && !error && (
-                <section className="pokemon-grid">
-                    {pokemonList.map((pokemon) => (
-                        <PokemonCard
-                            key={pokemon.id}
-                            pokemon={pokemon}
-                        />
-                    ))}
-                </section>
-            )}
-
             <nav className="pagination">
                 <button
                     onClick={handlePrevious}
@@ -110,6 +94,22 @@ function App() {
                     Volgende
                 </button>
             </nav>
+            {loading && <p>Pokémon worden opgehaald...</p>}
+
+            {error && <p className="error">{error}</p>}
+
+            {!loading && !error && (
+                <section className="pokemon-grid">
+                    {pokemonList.map((pokemon) => (
+                        <PokemonCard
+                            key={pokemon.id}
+                            pokemon={pokemon}
+                        />
+                    ))}
+                </section>
+            )}
+
+
         </main>
     );
 }
